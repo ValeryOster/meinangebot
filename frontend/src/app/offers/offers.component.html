@@ -9,6 +9,8 @@
       <div class="searchLogo">
         @if (logoFor(offer); as logo) {
           <img [src]="logo" alt="Logo">
+        } @else if (isKaufland(offer)) {
+          <b class="kaufland">Kaufland</b>
         } @else {
           <b class="aldi">ALDI</b>
         }
@@ -41,6 +43,19 @@
             }
             <div class="actuelprise">{{offer.produktPrise}}</div>
           </div>
+          @if (offer.menge || offer.grundpreis) {
+            <div class="mengeninfo">
+              @if (offer.menge) {
+                <span class="menge">{{offer.menge}}</span>
+              }
+              @if (offer.grundpreis) {
+                <span class="grundpreis">{{offer.grundpreis}}</span>
+              }
+            </div>
+          }
+          @if (hatHinweis(offer) && offer.produktDescription) {
+            <div class="kartenhinweis">{{offer.produktDescription}}</div>
+          }
         </div>
       </div>
     </mat-card-content>
@@ -72,6 +87,9 @@
             }
             @case ('Edeka') {
               <div class="edeka">EDEKA</div>
+            }
+            @case ('Kaufland') {
+              <div class="kaufland">Kaufland</div>
             }
           }
         </ng-template>

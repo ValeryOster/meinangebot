@@ -1,8 +1,10 @@
 package de.angebot.main.gathering;
 
 import de.angebot.main.enities.services.CommonGather;
+import de.angebot.main.enities.services.GatherRun;
 import de.angebot.main.gathering.common.Gathering;
 import de.angebot.main.repositories.services.CommonGatherRepo;
+import de.angebot.main.repositories.services.GatherRunRepo;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,6 +36,7 @@ public class MainGather {
     private static final int MAX_RESULT_LENGTH = 255;
 
     private final CommonGatherRepo gatherRepo;
+    private final GatherRunRepo gatherRunRepo;
     private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "gathering");
         thread.setDaemon(true);
@@ -44,8 +47,9 @@ public class MainGather {
     private volatile String currentDiscounter;
     private volatile LocalDateTime startedAt;
 
-    public MainGather(CommonGatherRepo gatherRepo) {
+    public MainGather(CommonGatherRepo gatherRepo, GatherRunRepo gatherRunRepo) {
         this.gatherRepo = gatherRepo;
+        this.gatherRunRepo = gatherRunRepo;
     }
 
     /**
@@ -112,14 +116,18 @@ public class MainGather {
             String name = gathering.getDiscountName();
             currentDiscounter = name;
             log.info("++++++++++++ {} gestartet +++++++++++++++", name);
+            LocalDateTime runStart = LocalDateTime.now();
+            int saved = 0;
             try {
-                int saved = gathering.startGathering();
+                saved = gathering.startGathering();
                 results.put(name, saved + " neue Angebote");
                 log.info("++++++++++++ {} beendet: {} neue Angebote +++++++++++++++", name, saved);
             } catch (RuntimeException e) {
+                // auch bei Fehlern können schon Angebote gespeichert worden sein
                 results.put(name, truncate("FEHLER: " + e.getMessage()));
                 log.error("Sammeln für {} fehlgeschlagen", name, e);
             }
+            saveRun(name, runStart, saved, results.get(name));
         }
 
         long duration = System.currentTimeMillis() - start;
@@ -149,6 +157,20 @@ public class MainGather {
         report.setDuration(duration);
         report.setExpiryDate(LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.SATURDAY)));
         gatherRepo.save(report);
+    }
+
+    private void saveRun(String discounter, LocalDateTime start, int saved, String result) {
+        try {
+            GatherRun run = new GatherRun();
+            run.setDiscounter(discounter);
+            run.setStartedAt(start);
+            run.setFinishedAt(LocalDateTime.now());
+            run.setSaved(saved);
+            run.setResult(result);
+            gatherRunRepo.save(run);
+        } catch (RuntimeException e) {
+            log.warn("Sammel-Lauf von {} konnte nicht protokolliert werden: {}", discounter, e.getMessage());
+        }
     }
 
     private static String truncate(String value) {

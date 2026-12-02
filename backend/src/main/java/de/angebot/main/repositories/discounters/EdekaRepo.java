@@ -18,6 +18,8 @@ public interface EdekaRepo extends CrudRepository<Edeka, Long> {
     @Override
     List<Edeka> findAll();
 
+    boolean existsByProduktNameAndProduktPriseAndVonDate(String produktName, String produktPrise, java.time.LocalDate vonDate);
+
     @Modifying(clearAutomatically = true)
     @Transactional
     @Query(value= "delete from Edeka e where e.bisDate >= CURRENT_DATE")

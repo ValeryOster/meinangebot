@@ -70,7 +70,9 @@ class NettoOfferTest {
         assertThat(kiwi.getProduktMaker()).isEmpty();
         assertThat(kiwi.getProduktPrise()).isEqualTo("0.59");
         assertThat(kiwi.getProduktRegularPrise()).isEqualTo("0.69");
-        assertThat(kiwi.getProduktDescription()).isEqualTo("Stück, Italien, Kl. I");
+        assertThat(kiwi.getProduktDescription()).isEqualTo("Italien, Kl. I");
+        assertThat(kiwi.getMenge()).isEqualTo("Stück");
+        assertThat(kiwi.getGrundpreis()).isEmpty();
         assertThat(kiwi.getKategorie()).isEqualTo("Obst & Gemüse");
         assertThat(kiwi.getVonDate()).isEqualTo(LocalDate.of(2026, 11, 23));
         assertThat(kiwi.getBisDate()).isEqualTo(LocalDate.of(2026, 11, 28));
@@ -80,7 +82,9 @@ class NettoOfferTest {
 
         Netto brokkoli = offers.get(1);
         assertThat(brokkoli.getProduktPrise()).isEqualTo("1.29");
-        assertThat(brokkoli.getProduktDescription()).isEqualTo("500 g, 2.58 / kg, Italien / Spanien, Kl. I");
+        assertThat(brokkoli.getProduktDescription()).isEqualTo("Italien / Spanien, Kl. I");
+        assertThat(brokkoli.getMenge()).isEqualTo("500 g");
+        assertThat(brokkoli.getGrundpreis()).isEqualTo("1 kg = 2,58 €");
 
         Netto avocado = offers.get(2);
         assertThat(avocado.getProduktMaker()).isEqualTo("Zespri");

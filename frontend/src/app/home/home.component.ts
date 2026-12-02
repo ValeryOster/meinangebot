@@ -24,6 +24,7 @@ export class HomeComponent implements OnInit {
     { id: 300, name: 'ALDI' },
     { id: 400, name: 'NETTO' },
     { id: 500, name: 'EDEKA' },
+    { id: 600, name: 'KAUFLAND' },
   ];
   private ausgewahl: Array<string>;
 

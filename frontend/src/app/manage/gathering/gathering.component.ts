@@ -21,11 +21,12 @@ interface DiscounterChoice {
 })
 export class GatheringComponent implements OnInit, OnDestroy {
 
-  /** Edeka ist deaktiviert (API liefert HTTP 403) und wird deshalb nicht angeboten. */
   choices: DiscounterChoice[] = [
     {name: 'PENNY', selected: false},
     {name: 'ALDI', selected: false},
-    {name: 'NETTO', selected: false}
+    {name: 'NETTO', selected: false},
+    {name: 'EDEKA', selected: false},
+    {name: 'KAUFLAND', selected: false}
   ];
   confirmed = false;
   reports: Discounter[] = [];

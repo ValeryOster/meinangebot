@@ -6,7 +6,7 @@ import {StartService} from "../server/start.service";
   providedIn: 'root'
 })
 export class OfferListService{
-  private discounters: BehaviorSubject<Array<string>> = new BehaviorSubject<Array<string>>(['Penny','Aldi','Netto', 'Edeka']);
+  private discounters: BehaviorSubject<Array<string>> = new BehaviorSubject<Array<string>>(['Penny', 'Aldi', 'Netto', 'Edeka', 'Kaufland']);
 
   constructor(public service: StartService) {}
 

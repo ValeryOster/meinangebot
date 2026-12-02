@@ -1,7 +1,6 @@
 package de.angebot.main.enities.discounters;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import de.angebot.main.enities.AbstactEneties;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Transient;
 import lombok.Getter;
@@ -13,12 +12,16 @@ import java.time.LocalDate;
 @Entity
 @Setter@Getter
 @NoArgsConstructor
-public class Penny extends AbstactEneties {
+public class Penny extends DiscounterOffer {
 
     private String produktName;
     private String produktMaker;
     private String produktPrise;
     private String produktRegularPrise;
+    /** Packungsgröße, z. B. "150 g" oder "1 kg Packung" */
+    private String menge;
+    /** Grundpreis, z. B. "1 kg = 11,93 €" */
+    private String grundpreis;
     private String imageLink;
     private LocalDate vonDate;
     private LocalDate bisDate;

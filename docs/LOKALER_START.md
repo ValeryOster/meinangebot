@@ -100,6 +100,7 @@ Bootstrap admin user 'admin' is available.
 | `APP_ADMIN_PASSWORD` | `admin123456` | пароль пользователя `admin` |
 | `APP_JWT_SECRET` | ключ только для разработки | ключ подписи JWT (на сервере обязателен) |
 | `NETTO_STORE_ID` | `9103` | магазин Netto, чьи акции собираются |
+| `EDEKA_MARKET_ID` | пусто | магазин Edeka (id из адреса `https://www.edeka.de/maerkte/<id>/angebote/`); без него собираются только общенациональные «Superknüller» (~25 шт.) |
 | `JPA_DDL_AUTO` | `validate` | не менять: схемой управляет Flyway |
 
 ## Частые ошибки

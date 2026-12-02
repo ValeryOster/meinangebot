@@ -6,6 +6,7 @@ import de.angebot.main.gathering.common.Gathering;
 import de.angebot.main.gathering.common.GatheringException;
 import de.angebot.main.repositories.discounters.PennyRepo;
 import de.angebot.main.utils.SaveUtil;
+import de.angebot.main.utils.PriceInfo;
 import de.angebot.main.utils.Utils;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +17,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.time.temporal.WeekFields;
@@ -35,32 +37,44 @@ public class PennyOffer extends Gathering {
     private PennyApiClient pennyApiClient;
 
 
+    /**
+     * Sammelt die laufende Angebotswoche und – falls Penny sie schon veröffentlicht hat – die nächste.
+     * Penny stellt die Angebote der Folgewoche erst gegen Ende der Woche bereit; bis dahin antwortet die API mit 404.
+     */
     @Override
     public int startGathering() {
-        LocalDate startDate = Utils.getNextMonday();
-        // Samstag derselben Angebotswoche (nicht "nächster Samstag ab heute": an einem Samstag wäre das heute)
-        LocalDate endDate = startDate.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY));
-        WeekFields isoWeek = WeekFields.ISO;
-        int year = startDate.get(isoWeek.weekBasedYear());
-        int week = startDate.get(isoWeek.weekOfWeekBasedYear());
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Berlin"));
+        LocalDate currentMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
 
-        return saveOffers(year, week, startDate, endDate);
-    }
-
-    private int saveOffers(int year, int week, LocalDate startDate, LocalDate endDate) {
-        List<PennyOfferDto> offers = pennyApiClient.fetchOffers(year, week);
-        if (offers.isEmpty()) {
-            throw new GatheringException("Keine Penny-Angebote für KW " + year + "-" + week
-                    + " gefunden (API nicht erreichbar oder leer, siehe Log).");
+        int saved = 0;
+        int read = 0;
+        for (LocalDate monday : List.of(currentMonday, currentMonday.plusWeeks(1))) {
+            LocalDate saturday = monday.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY));
+            if (saturday.isBefore(today)) {
+                continue; // Woche ist schon vorbei (z. B. sonntags)
+            }
+            int year = monday.get(WeekFields.ISO.weekBasedYear());
+            int week = monday.get(WeekFields.ISO.weekOfWeekBasedYear());
+            List<PennyOfferDto> offers = pennyApiClient.fetchOffers(year, week);
+            log.info("Penny KW {}-{}: {} Angebote gelesen.", year, week, offers.size());
+            read += offers.size();
+            saved += saveOffers(offers, monday, saturday);
         }
 
+        if (read == 0) {
+            throw new GatheringException("Keine Penny-Angebote gefunden (API nicht erreichbar oder leer, siehe Log).");
+        }
+        log.info("Penny: {} Angebote gelesen, {} neu gespeichert.", read, saved);
+        return saved;
+    }
+
+    private int saveOffers(List<PennyOfferDto> offers, LocalDate startDate, LocalDate endDate) {
         int saved = 0;
         for (PennyOfferDto offer : offers) {
             if (saveIfNotExists(toPenny(offer, startDate, endDate))) {
                 saved++;
             }
         }
-        log.info("Penny: {} Angebote gelesen, {} neu gespeichert.", offers.size(), saved);
         return saved;
     }
 
@@ -102,6 +116,8 @@ public class PennyOffer extends Gathering {
         penny.setProduktName(productName);
         penny.setProduktPrise(offer.getPrice());
         penny.setProduktRegularPrise(offer.getRegularPrice());
+        penny.setMenge(PriceInfo.menge(offer.getQuantity()));
+        penny.setGrundpreis(PriceInfo.grundpreisAusGleichung(offer.getBasePrice()));
         penny.setKategorie(category);
         penny.setUrl(toAbsoluteUrl(offer.getLinkHref()));
 

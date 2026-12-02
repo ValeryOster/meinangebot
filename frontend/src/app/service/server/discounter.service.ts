@@ -25,6 +25,26 @@ export interface GatherStatus {
   available: string[];
 }
 
+/** Letzter Sammel-Lauf eines Discounters (GET /manage/lastruns). */
+export interface LastRun {
+  discounter: string;
+  /** aktuell gültige Angebote (bis heute oder später) */
+  current: number;
+  startedAt?: string;
+  finishedAt?: string;
+  result?: string;
+  /** Angebote, die im letzten Lauf gespeichert wurden und noch vorhanden sind */
+  deletable: number;
+  deletedAt?: string;
+  deleted?: number;
+}
+
+export interface DeleteRunResponse {
+  discounter: string;
+  deleted: number;
+  message: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -49,8 +69,11 @@ export class DiscounterService {
     return this.http.get<GatherStatus>(this.url + 'status');
   }
 
-  delLastInputs(list: any[]) {
-    let url = this.url + 'del';
-    return this.http.post(url, list);
+  getLastRuns(): Observable<LastRun[]> {
+    return this.http.get<LastRun[]>(this.url + 'lastruns');
+  }
+
+  deleteLastRun(discounter: string): Observable<DeleteRunResponse> {
+    return this.http.post<DeleteRunResponse>(this.url + 'lastruns/' + encodeURIComponent(discounter) + '/delete', null);
   }
 }

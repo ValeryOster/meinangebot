@@ -399,3 +399,27 @@ ul {
     margin-top: 0px !important;
   }
 }
+
+/* Packungsgröße und Grundpreis rechts neben dem Preis */
+.mengeninfo {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: bottom;
+  margin: 0 0 18px 0;
+  max-width: 120px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #555;
+}
+
+.mengeninfo .menge {
+  font-weight: 500;
+  color: #333;
+}
+
+/* Hinweis auf Kaufland-Card-Preise */
+.kartenhinweis {
+  margin: -14px 0 4px 15px;
+  font-size: 11px;
+  color: #017bc0;
+}

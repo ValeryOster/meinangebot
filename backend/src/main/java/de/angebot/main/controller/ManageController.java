@@ -6,6 +6,7 @@ import de.angebot.main.enities.services.CommonGather;
 import de.angebot.main.enities.discounters.Penny;
 import de.angebot.main.repositories.discounters.PennyRepo;
 import de.angebot.main.services.GatherService;
+import de.angebot.main.services.LastRunService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
@@ -19,10 +20,12 @@ import java.util.Map;
 public class ManageController {
 
     private final GatherService service;
+    private final LastRunService lastRunService;
     private final PennyRepo pennyRepo;
 
-    public ManageController(GatherService service, PennyRepo pennyRepo) {
+    public ManageController(GatherService service, LastRunService lastRunService, PennyRepo pennyRepo) {
         this.service = service;
+        this.lastRunService = lastRunService;
         this.pennyRepo = pennyRepo;
     }
 
@@ -53,9 +56,17 @@ public class ManageController {
         return pennyRepo.findAllNotDefaultCategorieName(ItemsCategory.getKategorieList());
     }
 
-    @PostMapping("/del")
+    /** Je Discounter: letzter Sammel-Lauf, aktuelle und löschbare Angebote. */
+    @GetMapping("/lastruns")
     @PreAuthorize("hasRole('ADMIN')")
-    public void delLastItems(@RequestBody List<String> discounters) {
-        service.deleteLastInputs(discounters);
+    public List<Map<String, Object>> getLastRuns() {
+        return lastRunService.overview();
+    }
+
+    /** Löscht die Angebote des letzten Sammel-Laufs eines Discounters (z. B. "Penny", "Aldi-Nord"). */
+    @PostMapping("/lastruns/{discounter}/delete")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Map<String, Object> deleteLastRun(@PathVariable String discounter) {
+        return lastRunService.deleteLastRun(discounter);
     }
 }

@@ -8,9 +8,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "offers")
@@ -77,7 +79,17 @@ public class Offer {
     /** Prospektseite, auf der das Produkt verlinkt ist. */
     private Integer leafletPage;
 
+    /** Packungsgröße, z. B. "300 g Dose" */
+    private String menge;
+
+    /** Grundpreis, z. B. "1 kg = 12,30 €" */
+    private String grundpreis;
+
     @Basic(fetch = FetchType.LAZY)
     @Column(columnDefinition = "TEXT")
     private String rawJson;
+
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 }

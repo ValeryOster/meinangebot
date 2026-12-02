@@ -32,6 +32,11 @@
         <td>{{ offer.produktName }}</td>
         <td>
           <p class="prise">{{ offer.produktPrise }} &#8364;</p>
+          @if (offer.menge || offer.grundpreis) {
+            <p class="mengeninfo">
+              {{ offer.menge }}@if (offer.menge && offer.grundpreis) {<br />}{{ offer.grundpreis }}
+            </p>
+          }
         </td>
         <td class="show_only">{{ offer.vonDate }}</td>
         <td class="show_only">{{ offer.bisDate }}</td>

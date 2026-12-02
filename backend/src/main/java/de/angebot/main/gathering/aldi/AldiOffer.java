@@ -7,6 +7,7 @@ import de.angebot.main.enities.discounters.Aldi;
 import de.angebot.main.enities.offers.Offer;
 import de.angebot.main.gathering.common.Gathering;
 import de.angebot.main.gathering.common.GatheringException;
+import de.angebot.main.utils.PriceInfo;
 import de.angebot.main.repositories.discounters.AldiRepo;
 import de.angebot.main.repositories.offers.OfferRepository;
 import de.angebot.main.utils.Utils;
@@ -212,6 +213,8 @@ public class AldiOffer extends Gathering {
         offer.setValidFrom(validFrom);
         offer.setValidTo(validTo);
         offer.setCategory(rawOffer.category());
+        offer.setMenge(PriceInfo.menge(text(product, "salesUnit")));
+        offer.setGrundpreis(readBasePrice(priceNode));
         offer.setSourceUrl(sourceUrl);
         return Optional.of(offer);
     }
@@ -276,7 +279,15 @@ public class AldiOffer extends Gathering {
         Optional<Aldi> existingAldi = aldiRepo.findByUrlAndVonDateAndKategorie(
                 offer.getSourceUrl(), offer.getValidFrom(), offer.getCategory());
         if (existingAldi.isPresent()) {
-            return updateMissingLegacyImage(existingAldi.get(), offer);
+            Aldi aldi = existingAldi.get();
+            boolean changed = false;
+            if (!StringUtils.hasText(aldi.getMenge()) && StringUtils.hasText(offer.getMenge())) {
+                aldi.setMenge(offer.getMenge());
+                aldi.setGrundpreis(offer.getGrundpreis());
+                aldiRepo.save(aldi);
+                changed = true;
+            }
+            return updateMissingLegacyImage(aldi, offer) || changed;
         }
 
         Aldi aldi = new Aldi();
@@ -285,6 +296,8 @@ public class AldiOffer extends Gathering {
         aldi.setProduktPrise(toPriceString(offer.getCurrentPrice()));
         aldi.setProduktRegularPrise(toPriceString(offer.getOriginalPrice()));
         aldi.setProduktDescription(offer.getDescription());
+        aldi.setMenge(offer.getMenge());
+        aldi.setGrundpreis(offer.getGrundpreis());
         aldi.setImageLink(downloadLegacyImage(offer));
         aldi.setVonDate(offer.getValidFrom());
         aldi.setBisDate(offer.getValidTo());
@@ -502,6 +515,19 @@ public class AldiOffer extends Gathering {
         }
     }
 
+    /** "basePrice": [{"basePriceValue": 12.3, "basePriceScale": "kg"}] → "1 kg = 12,30 €" (mehrere durch " / " getrennt). */
+    private String readBasePrice(JsonNode priceNode) {
+        List<String> values = new ArrayList<>();
+        for (JsonNode basePrice : priceNode.path("basePrice")) {
+            BigDecimal value = priceValue(basePrice, "basePriceValue");
+            String formatted = PriceInfo.grundpreis(text(basePrice, "basePriceScale"), value);
+            if (StringUtils.hasText(formatted) && !values.contains(formatted)) {
+                values.add(formatted);
+            }
+        }
+        return String.join(" / ", values);
+    }
+
     private String readPrimaryImage(JsonNode product) {
         for (JsonNode asset : product.path("assets")) {
             if ("primary".equalsIgnoreCase(text(asset, "type"))) {
@@ -542,6 +568,6 @@ public class AldiOffer extends Gathering {
         return "Aldi-Nord";
     }
 
-    private record RawAldiOffer(String productId, String category, LocalDate startDate, LocalDate endDate, JsonNode product) {
+    record RawAldiOffer(String productId, String category, LocalDate startDate, LocalDate endDate, JsonNode product) {
     }
 }

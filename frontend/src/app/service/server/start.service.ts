@@ -10,6 +10,10 @@ export class Offer {
   produktMaker: string;
   produktPrise: string;
   produktRegularPrise: string;
+  /** Packungsgröße, z. B. "150 g" */
+  menge?: string;
+  /** Grundpreis, z. B. "1 kg = 11,93 €" */
+  grundpreis?: string;
   produktDescription: string;
   imageLink: string;
   vonDate: string;

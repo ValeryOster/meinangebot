@@ -4,6 +4,7 @@ import de.angebot.main.controller.json.Item;
 import de.angebot.main.enities.selected.SelectedItem;
 import de.angebot.main.repositories.discounters.AldiRepo;
 import de.angebot.main.repositories.discounters.EdekaRepo;
+import de.angebot.main.repositories.discounters.KauflandRepo;
 import de.angebot.main.repositories.discounters.NettoRepo;
 import de.angebot.main.repositories.discounters.PennyRepo;
 import de.angebot.main.repositories.selected.SelectedItemsRepo;
@@ -33,7 +34,7 @@ class ItemsServiceTest {
     void setUp() {
         itemsRepo = mock(SelectedItemsRepo.class);
         service = new ItemsService(mock(AldiRepo.class), mock(NettoRepo.class), mock(PennyRepo.class),
-                mock(EdekaRepo.class), itemsRepo);
+                mock(EdekaRepo.class), mock(KauflandRepo.class), itemsRepo);
     }
 
     @Test

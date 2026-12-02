@@ -1,5 +1,7 @@
 package de.angebot.main.controller;
 
+import de.angebot.main.enities.discounters.Kaufland;
+
 import de.angebot.main.enities.*;
 import de.angebot.main.enities.discounters.Aldi;
 import de.angebot.main.enities.discounters.Netto;
@@ -32,6 +34,11 @@ public class HomeController {
     @GetMapping(path = "/netto")
     public List<Netto> getNetto() {
         return service.nettoCurrentOffers();
+    }
+
+    @GetMapping(path = "/kaufland")
+    public List<Kaufland> getKaufland() {
+        return service.kauflandCurrentOffers();
     }
 
     @PostMapping(path = "/auswahl")

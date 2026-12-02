@@ -85,6 +85,16 @@ export class OffersComponent implements OnInit {
     return null;
   }
 
+  isKaufland(offer: Offer): boolean {
+    return (offer.discounterName || '').toLowerCase().includes('kaufland');
+  }
+
+  /** Kaufland Card XTRA bzw. EDEKA App/PAYBACK: Hinweis unter dem Preis anzeigen. */
+  hatHinweis(offer: Offer): boolean {
+    const name = (offer.discounterName || '').toLowerCase();
+    return name.includes('kaufland') || name.includes('edeka');
+  }
+
   addToBucket(offerNew: Offer) {
     if (this.ausgewahl.indexOf(offerNew) === -1) {
       if (this.ausgewahl.findIndex(valM => valM.id === offerNew.id) === -1) {

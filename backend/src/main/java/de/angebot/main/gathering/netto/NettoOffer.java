@@ -7,6 +7,7 @@ import de.angebot.main.gathering.common.Gathering;
 import de.angebot.main.gathering.common.GatheringException;
 import de.angebot.main.repositories.discounters.NettoRepo;
 import de.angebot.main.repositories.services.ProductMakerRepo;
+import de.angebot.main.utils.PriceInfo;
 import de.angebot.main.utils.Utils;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
@@ -169,7 +170,9 @@ public class NettoOffer extends Gathering {
             netto.setProduktMaker(maker);
             netto.setProduktPrise(price);
             netto.setProduktRegularPrise(parsePrice(text(tile.selectFirst("del.product__old-price"))));
-            netto.setProduktDescription(parseDescription(tile));
+            netto.setProduktDescription(text(tile.selectFirst(".product-property__description-short")));
+            netto.setMenge(PriceInfo.menge(text(tile.selectFirst(".product-property__bundle-text"))));
+            netto.setGrundpreis(PriceInfo.grundpreisProEinheit(text(tile.selectFirst(".product-property__base-price"))));
             netto.setKategorie(category);
             netto.setUrl(url);
             netto.setVonDate(validity[0]);
@@ -202,17 +205,6 @@ public class NettoOffer extends Gathering {
     static String parsePrice(String raw) {
         Matcher matcher = PRICE.matcher(raw.replace(" ", "").replace("–", "0").replace("-", "0"));
         return matcher.find() ? matcher.group(1) + "." + matcher.group(2) : "";
-    }
-
-    private String parseDescription(Element tile) {
-        List<String> parts = new ArrayList<>();
-        for (Element property : tile.select(".product__properties .product-property")) {
-            String value = property.text().trim();
-            if (!value.isEmpty()) {
-                parts.add(value);
-            }
-        }
-        return String.join(", ", parts);
     }
 
     private String findMaker(String title, List<String> makers) {

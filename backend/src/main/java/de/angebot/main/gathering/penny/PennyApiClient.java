@@ -76,7 +76,8 @@ public class PennyApiClient {
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 404) {
-                log.error("Penny API category '{}' not found for week '{}'.", category, yearWeek);
+                // normal für eine Woche, die Penny noch nicht veröffentlicht hat
+                log.debug("Penny API category '{}' not found for week '{}'.", category, yearWeek);
                 return List.of();
             }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
@@ -118,6 +119,8 @@ public class PennyApiClient {
                     .title(title.replace("*", "").trim())
                     .price(price)
                     .regularPrice(firstText(tile, "listPrice", "originalPrice", "crossOutPrice"))
+                    .quantity(text(tile, "quantity"))
+                    .basePrice(text(tile, "basePrice"))
                     .imageUrl(firstText(tile.path("imageRendition"), "tileXl", "tileLg", "tileMd", "tileSm", "tileXs"))
                     .category(normalizeCategory(readProductCategory(tile, fallbackCategory)))
                     .linkHref(firstText(tile, "linkHref", "detailLinkHref"))

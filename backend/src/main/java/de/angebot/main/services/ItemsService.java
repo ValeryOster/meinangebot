@@ -20,14 +20,16 @@ public class ItemsService {
     private final AldiRepo aldiRepo;
     private final NettoRepo nettoRepo;
     private final EdekaRepo edekaRepo;
+    private final KauflandRepo kauflandRepo;
     private final SelectedItemsRepo itemsRepo;
 
     public ItemsService(AldiRepo aldiRepo, NettoRepo nettoRepo, PennyRepo pennyRepo,
-                        EdekaRepo edekaRepo, SelectedItemsRepo itemsRepo) {
+                        EdekaRepo edekaRepo, KauflandRepo kauflandRepo, SelectedItemsRepo itemsRepo) {
         this.aldiRepo = aldiRepo;
         this.nettoRepo = nettoRepo;
         this.pennyRepo = pennyRepo;
         this.edekaRepo = edekaRepo;
+        this.kauflandRepo = kauflandRepo;
         this.itemsRepo = itemsRepo;
     }
 
@@ -45,6 +47,9 @@ public class ItemsService {
                     break;
                 case "penny":
                     pennyRepo.findById(item.getItemId()).ifPresent(itemsList::add);
+                    break;
+                case "kaufland":
+                    kauflandRepo.findById(item.getItemId()).ifPresent(itemsList::add);
                     break;
                 case "edeka":
                     edekaRepo.findById(item.getItemId()).ifPresent(itemsList::add);

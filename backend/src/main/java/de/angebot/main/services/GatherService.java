@@ -4,17 +4,12 @@ import de.angebot.main.config.Discounters;
 import de.angebot.main.enities.services.CommonGather;
 import de.angebot.main.gathering.MainGather;
 import de.angebot.main.gathering.common.Gathering;
-import de.angebot.main.repositories.discounters.AldiRepo;
-import de.angebot.main.repositories.discounters.EdekaRepo;
-import de.angebot.main.repositories.discounters.NettoRepo;
-import de.angebot.main.repositories.discounters.PennyRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 @Slf4j
@@ -23,23 +18,10 @@ public class GatherService {
 
     private final MainGather mainGather;
     private final Discounters discounters;
-    private final PennyRepo pennyRepo;
-    private final AldiRepo aldiRepo;
-    private final NettoRepo nettoRepo;
-    private final EdekaRepo edekaRepo;
 
-    public GatherService(MainGather mainGather,
-                         Discounters discounters,
-                         PennyRepo pennyRepo,
-                         AldiRepo aldiRepo,
-                         NettoRepo nettoRepo,
-                         EdekaRepo edekaRepo) {
+    public GatherService(MainGather mainGather, Discounters discounters) {
         this.mainGather = mainGather;
         this.discounters = discounters;
-        this.pennyRepo = pennyRepo;
-        this.aldiRepo = aldiRepo;
-        this.nettoRepo = nettoRepo;
-        this.edekaRepo = edekaRepo;
     }
 
     /**
@@ -85,17 +67,5 @@ public class GatherService {
 
     public List<CommonGather> findAll() {
         return mainGather.getGatherReport();
-    }
-
-    public void deleteLastInputs(List<String> discounters) {
-        discounters.forEach(discounter -> {
-            switch (discounter.toUpperCase(Locale.ROOT)) {
-                case "PENNY" -> pennyRepo.deleteAllActuel();
-                case "ALDI" -> aldiRepo.deleteAllActuel();
-                case "NETTO" -> nettoRepo.deleteAllActuel();
-                case "EDEKA" -> edekaRepo.deleteAllActuel();
-                default -> log.warn("Unbekannter Discounter: {}", discounter);
-            }
-        });
     }
 }

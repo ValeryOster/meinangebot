@@ -1,16 +1,53 @@
-<div>
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    @for (dicounter of ordersFormArray.controls; track dicounter; let i = $index) {
-      <label formArrayName="dicounters">
-        <input type="checkbox" [formControlName]="i" />
-        {{ discounterBox[i].name }}
-      </label>
-    }
-    <div>
-      <label for="aktivate">
-        Aktiviere -><input id="aktivate" type="checkbox" (change)="buttonActive = !buttonActive" />
-      </label>
-      <button class="btn" [disabled]="buttonActive">Löschen</button>
-    </div>
-  </form>
-</div>
+<p class="hint">
+  Löscht nur die Angebote, die beim <b>letzten Sammel-Lauf</b> des jeweiligen Discounters gespeichert wurden.
+  Danach kann der Discounter unter „Sammeln“ neu gesammelt werden.
+</p>
+
+@if (message) {
+  <p class="info">{{ message }}</p>
+}
+@if (error) {
+  <p class="error">{{ error }}</p>
+}
+
+<table>
+  <tr>
+    <th>Discounter</th>
+    <th>Letzter Lauf</th>
+    <th>Ergebnis</th>
+    <th>Aktuelle Angebote</th>
+    <th>Aus letztem Lauf</th>
+    <th></th>
+  </tr>
+  @for (run of runs; track run.discounter) {
+    <tr>
+      <td><b>{{ run.discounter }}</b></td>
+      <td>
+        @if (run.startedAt) {
+          {{ run.startedAt | date: 'dd.MM.yyyy HH:mm' }}
+        } @else {
+          <span class="muted">noch kein Lauf protokolliert</span>
+        }
+      </td>
+      <td>{{ run.result }}</td>
+      <td>{{ run.current }}</td>
+      <td>
+        @if (run.deletedAt) {
+          <span class="muted">{{ run.deleted }} gelöscht am {{ run.deletedAt | date: 'dd.MM. HH:mm' }}</span>
+        } @else {
+          {{ run.deletable }}
+        }
+      </td>
+      <td>
+        <button class="btn" type="button"
+                [disabled]="!run.deletable || busy !== null"
+                (click)="delete(run)">
+          {{ busy === run.discounter ? 'Lösche…' : 'Letzten Lauf löschen' }}
+        </button>
+      </td>
+    </tr>
+  }
+</table>
+@if (loading) {
+  <p class="muted">Lade…</p>
+}

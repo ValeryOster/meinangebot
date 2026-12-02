@@ -1,10 +1,10 @@
 package de.angebot.main.services;
 
+
 import de.angebot.main.enities.AbstactEneties;
 import de.angebot.main.enities.discounters.*;
 import de.angebot.main.repositories.discounters.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -18,13 +18,15 @@ public class DiscounterService {
     private final AldiRepo aldiRepo;
     private final NettoRepo nettoRepo;
     private final EdekaRepo edekaRepo;
+    private final KauflandRepo kauflandRepo;
 
-    @Autowired
-    public DiscounterService(PennyRepo pennyRepo, AldiRepo aldiRepo, NettoRepo nettoRepo, EdekaRepo edekaRepo) {
+    public DiscounterService(PennyRepo pennyRepo, AldiRepo aldiRepo, NettoRepo nettoRepo, EdekaRepo edekaRepo,
+                             KauflandRepo kauflandRepo) {
         this.pennyRepo = pennyRepo;
         this.aldiRepo = aldiRepo;
         this.nettoRepo = nettoRepo;
         this.edekaRepo = edekaRepo;
+        this.kauflandRepo = kauflandRepo;
     }
 
     public List<Penny> pennyCurrentOffers() {
@@ -37,6 +39,10 @@ public class DiscounterService {
 
     public List<Netto> nettoCurrentOffers() {
         return nettoRepo.findCurrentOffers();
+    }
+
+    public List<Kaufland> kauflandCurrentOffers() {
+        return kauflandRepo.findCurrentOffers();
     }
 
     public List<Edeka> edekaCurrentOffers() {
@@ -67,6 +73,11 @@ public class DiscounterService {
                 List<Netto> nettoList = nettoCurrentOffers();
                 if (!nettoList.isEmpty()) {
                     discountersMap.put("Netto", nettoList);
+                }
+            } else if (discounter.equalsIgnoreCase("kaufland")) {
+                List<Kaufland> kauflandList = kauflandCurrentOffers();
+                if (!kauflandList.isEmpty()) {
+                    discountersMap.put("Kaufland", kauflandList);
                 }
             } else if (discounter.equalsIgnoreCase("edeka")) {
                 List<Edeka> edekaList = edekaCurrentOffers();

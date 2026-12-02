@@ -1,55 +1,74 @@
-import { Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { DiscounterService } from '../../service/server/discounter.service';
-import { Router } from '@angular/router';
+import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
+import {DatePipe, formatDate} from '@angular/common';
+import Swal from 'sweetalert2';
+import {DiscounterService, LastRun} from '../../service/server/discounter.service';
 
-import { ReactiveFormsModule } from '@angular/forms';
-
+/**
+ * Löschen der Angebote des letzten Sammel-Laufs – je Discounter einzeln.
+ * Gelöscht werden nur Angebote, die in diesem Lauf gespeichert wurden.
+ */
 @Component({
   selector: 'app-dellastitmes',
   // Angular 22 nutzt standardmäßig OnPush; der bestehende Code setzt auf die bisherige Prüfung
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule],
+  imports: [DatePipe],
   templateUrl: './dellastitmes.component.html',
   styleUrls: ['./dellastitmes.component.css'],
 })
 export class DellastitmesComponent implements OnInit {
-  form: FormGroup;
-  discounterBox = [
-    { id: 100, name: 'PENNY' },
-    { id: 300, name: 'ALDI' },
-  ];
-  buttonActive = true;
+  runs: LastRun[] = [];
+  loading = false;
+  busy: string | null = null;
+  message = '';
+  error = '';
 
-  constructor(
-    public discService: DiscounterService,
-    private formBuilder: FormBuilder,
-  ) {
-    this.form = this.formBuilder.group({
-      dicounters: new FormArray([]),
-    });
-    this.addCheckboxes();
+  constructor(private discService: DiscounterService) {
   }
 
-  ngOnInit(): void {}
-  get ordersFormArray() {
-    return this.form.controls.dicounters as FormArray;
+  ngOnInit(): void {
+    this.load();
   }
 
-  submit() {
-    let list = new Array();
-    this.form.value.dicounters.map((checked, i) => {
-      if (checked) {
-        var str: string;
-        str = this.discounterBox[i].name;
-        list.push(str);
+  load(): void {
+    this.loading = true;
+    this.discService.getLastRuns().subscribe({
+      next: runs => {
+        this.runs = runs;
+        this.loading = false;
+      },
+      error: err => {
+        this.error = 'Übersicht konnte nicht geladen werden: ' + (err?.message ?? err);
+        this.loading = false;
       }
     });
-    this.discService.delLastInputs(list).subscribe();
   }
-  private addCheckboxes() {
-    this.discounterBox.forEach((value) => {
-      this.ordersFormArray.push(new FormControl(true));
+
+  async delete(run: LastRun): Promise<void> {
+    const answer = await Swal.fire({
+      title: `${run.discounter}: letzten Lauf löschen?`,
+      text: `${run.deletable} Angebote aus dem Lauf vom ${run.startedAt ? formatDate(run.startedAt, 'dd.MM.yyyy HH:mm', 'en-US') : ''} werden endgültig gelöscht.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Löschen',
+      cancelButtonText: 'Abbrechen',
+      confirmButtonColor: '#b71c1c',
+    });
+    if (!answer.isConfirmed) {
+      return;
+    }
+    this.busy = run.discounter;
+    this.message = '';
+    this.error = '';
+    this.discService.deleteLastRun(run.discounter).subscribe({
+      next: res => {
+        this.message = res.message;
+        this.busy = null;
+        this.load();
+      },
+      error: err => {
+        this.error = 'Löschen fehlgeschlagen: ' + (err?.error?.message ?? err?.message ?? err);
+        this.busy = null;
+      }
     });
   }
 }
