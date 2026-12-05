@@ -9,6 +9,7 @@ import {MatTabsModule} from '@angular/material/tabs';
 import {MatCardModule} from '@angular/material/card';
 import {MatIconModule} from '@angular/material/icon';
 import {FilterPipe} from '../pipes/filter.pipe';
+import {IdealoCheck, idealoCheck} from '../util/idealo';
 
 @Component({
   selector: 'app-offers',
@@ -83,6 +84,11 @@ export class OffersComponent implements OnInit {
     if (name.includes('netto')) return 'assets/netto.svg';
     if (name.includes('edeka')) return 'assets/edeka.svg';
     return null;
+  }
+
+  /** Hochwertige Spirituose / Non-Food: Markierung und Link zur idealo-Suche (sonst null). */
+  idealo(offer: Offer): IdealoCheck | null {
+    return idealoCheck(offer);
   }
 
   isKaufland(offer: Offer): boolean {

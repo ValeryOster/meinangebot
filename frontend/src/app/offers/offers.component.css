@@ -97,6 +97,7 @@
   width: 300px;
   height: 350px;
   margin: 4px;
+  position: relative;
 }
 .simple-card:hover {
   box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
@@ -422,4 +423,33 @@ ul {
   margin: -14px 0 4px 15px;
   font-size: 11px;
   color: #017bc0;
+}
+
+/* Preisvergleich lohnt sich: hochwertige Spirituose oder Non-Food */
+.simple-card.preis-check {
+  border-left: 4px solid #ff6600;
+}
+
+.idealo-check {
+  position: absolute;
+  right: 8px;
+  top: 258px;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #fff3e8;
+  color: #c24e00;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.idealo-check:hover {
+  background: #ff6600;
+  color: #fff;
+}
+
+.idealo-check .rabatt {
+  font-weight: bold;
+  margin-right: 4px;
 }

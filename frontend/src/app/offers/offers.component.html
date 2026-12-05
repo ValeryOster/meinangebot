@@ -4,7 +4,8 @@
 </div>
 
 <ng-template #offerCard let-offer let-showLogo="showLogo">
-  <mat-card class="simple-card" role="group">
+  @let check = idealo(offer);
+  <mat-card class="simple-card" [class.preis-check]="check" role="group">
     @if (showLogo) {
       <div class="searchLogo">
         @if (logoFor(offer); as logo) {
@@ -55,6 +56,15 @@
           }
           @if (hatHinweis(offer) && offer.produktDescription) {
             <div class="kartenhinweis">{{offer.produktDescription}}</div>
+          }
+          @if (check) {
+            <a class="idealo-check" [href]="check.link" target="_blank" rel="noopener noreferrer"
+               [title]="(check.art === 'spirituose' ? 'Hochwertige Spirituose' : 'Non-Food-Artikel') + ' – ist der Preis wirklich gut? Online-Preise bei idealo vergleichen'">
+              @if (check.rabatt) {
+                <span class="rabatt">−{{check.rabatt}} %</span>
+              }
+              idealo ↗
+            </a>
           }
         </div>
       </div>
